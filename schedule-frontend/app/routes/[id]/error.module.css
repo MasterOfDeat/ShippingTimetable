@@ -1,0 +1,90 @@
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 350px;
+  padding: 40px 20px;
+
+  text-align: center;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+
+  color: #d9291c;
+  background: #fff1ef;
+  border-radius: 50%;
+
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.container h2 {
+  margin: 0 0 12px;
+
+  color: #171717;
+  font-size: 22px;
+}
+
+.container p {
+  max-width: 420px;
+  margin: 0 0 24px;
+
+  color: #737373;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.retryButton,
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 24px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.retryButton {
+  color: #ffffff;
+  background: #d9291c;
+  border: 1px solid #d9291c;
+}
+
+.retryButton:hover {
+  background: #b91f15;
+}
+
+.backButton {
+  color: #171717;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+}
+
+.backButton:hover {
+  border-color: #d9291c;
+  color: #d9291c;
+}

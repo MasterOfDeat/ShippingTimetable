@@ -1,10 +1,9 @@
+
 .page {
   max-width: 1100px;
   margin: 0 auto;
-
   padding: 64px 24px 40px;
 }
-
 
 /* Хлебные крошки */
 
@@ -12,20 +11,15 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-
   gap: 10px;
-
   margin-bottom: 32px;
-
   color: #737373;
-
   font-size: 14px;
 }
 
 .breadcrumbs a {
   color: #737373;
   text-decoration: none;
-
   transition: color 0.2s ease;
 }
 
@@ -33,38 +27,30 @@
   color: #d9291c;
 }
 
-
 /* Заголовок */
 
 .header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-
   gap: 24px;
-
   margin-bottom: 32px;
 }
 
 .carrier {
   display: inline-block;
-
   margin-bottom: 10px;
-
   color: #d9291c;
-
   font-size: 14px;
   font-weight: 700;
 }
 
 .header h1 {
   margin: 0;
-
   color: #171717;
-
   font-size: 42px;
-
   letter-spacing: -1px;
+  overflow-wrap: anywhere;
 }
 
 .header h1 span {
@@ -73,46 +59,21 @@
 
 .header p {
   margin: 12px 0 0;
-
   color: #737373;
 }
 
 .codes {
   margin: 8px 0 0;
-
   color: #8a8a8a;
-
   font-size: 14px;
-}
-
-.port {
-  display: flex;
-  flex-direction: column;
-
-  gap: 3px;
-
-  margin-top: 8px;
-
-  color: #171717;
-
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.port small {
-  color: #8a8a8a;
-
-  font-size: 12px;
-  font-weight: 400;
 }
 
 .direct,
 .transfer {
+  flex-shrink: 0;
   padding: 9px 14px;
-
   font-size: 13px;
   font-weight: 600;
-
   border-radius: 999px;
 }
 
@@ -126,32 +87,25 @@
   background: #fff7df;
 }
 
-
-/* Маршрут */
+/* Основной маршрут */
 
 .routeCard {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-
+  grid-template-columns: auto minmax(40px, 1fr) auto;
   align-items: center;
-
   gap: 28px;
-
   padding: 36px;
-
   background: #ffffff;
-
   border: 1px solid #eeeeee;
   border-radius: 24px;
-
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
 }
 
 .point {
   display: flex;
   flex-direction: column;
-
   gap: 5px;
+  min-width: 0;
 }
 
 .arrival {
@@ -160,29 +114,34 @@
 
 .label {
   color: #8a8a8a;
-
   font-size: 13px;
 }
 
 .point strong {
   color: #171717;
-
   font-size: 22px;
 }
 
 .time {
   color: #737373;
-
   font-size: 15px;
 }
 
 .port {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   margin-top: 8px;
-
   color: #171717;
-
   font-size: 14px;
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.port small {
+  color: #8a8a8a;
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .routeLine {
@@ -192,85 +151,168 @@
 
 .routeLine span {
   flex-shrink: 0;
-
   width: 12px;
   height: 12px;
-
   background: #d9291c;
-
   border-radius: 50%;
 }
 
 .routeLine div {
   width: 100%;
   height: 2px;
-
   background: #e5e5e5;
 }
 
-
-/* Дополнительная информация */
+/* Основные характеристики */
 
 .detailsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-
   margin-top: 24px;
 }
 
 .detail {
   display: flex;
   flex-direction: column;
-
   gap: 8px;
-
+  min-width: 0;
   padding: 22px;
-
   background: #ffffff;
-
   border: 1px solid #eeeeee;
   border-radius: 16px;
 }
 
 .detail span {
   color: #737373;
-
   font-size: 13px;
 }
 
 .detail strong {
   color: #171717;
-
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
+/* Дополнительные разделы */
 
-/* Назад */
+.extraSection {
+  margin-top: 36px;
+}
+
+.sectionTitle {
+  margin: 0 0 18px;
+  color: #171717;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.extraGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Участки маршрута */
+
+.legCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 16px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.legCard:hover {
+  border-color: #f0c7c3;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+
+.legNumber {
+  color: #d9291c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.legRoute {
+  color: #171717;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.legMeta {
+  color: #737373;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Сроки сдачи груза */
+
+.cutoffCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-left: 3px solid #d9291c;
+  border-radius: 16px;
+}
+
+.cutoffType {
+  color: #d9291c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cutoffDate {
+  color: #171717;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* Возврат к результатам */
 
 .backButton {
   display: inline-block;
-
   margin-top: 32px;
-
   color: #d9291c;
-
   font-weight: 600;
-
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .backButton:hover {
+  color: #b51f15;
   text-decoration: underline;
 }
 
+/* Планшеты */
+
+@media (max-width: 950px) {
+  .detailsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* Телефон */
 
 @media (max-width: 750px) {
+  .page {
+    padding: 36px 20px;
+  }
+
   .header {
     flex-direction: column;
+    gap: 16px;
   }
 
   .header h1 {
@@ -279,7 +321,7 @@
 
   .routeCard {
     grid-template-columns: 1fr;
-
+    gap: 24px;
     padding: 24px;
   }
 
@@ -291,13 +333,45 @@
     text-align: left;
   }
 
-  .detailsGrid {
-    grid-template-columns: 1fr 1fr;
+  .extraGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionTitle {
+    font-size: 22px;
   }
 }
 
+/* Маленькие экраны */
+
 @media (max-width: 500px) {
+  .page {
+    padding: 28px 16px;
+  }
+
+  .header h1 {
+    font-size: 28px;
+  }
+
   .detailsGrid {
     grid-template-columns: 1fr;
+  }
+
+  .routeCard {
+    padding: 20px;
+  }
+
+  .detail,
+  .legCard,
+  .cutoffCard {
+    padding: 18px;
+  }
+
+  .sectionTitle {
+    font-size: 21px;
+  }
+
+  .point strong {
+    font-size: 20px;
   }
 }

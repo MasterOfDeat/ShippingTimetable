@@ -1,28 +1,28 @@
 import Link from "next/link";
 
-import { sailings } from "../../data/sailings";
+import { getSailings } from "../../lib/api";
+import { sailings as mockSailings } from "../../data/sailings";
 
 import RouteCard from "../../components/RouteCard";
 
-import SearchBar from "./SearchBar";
-import SortControls from "./SortControls";
-import FilterControls from "./FilterControls";
+import SearchBar from "./_components/SearchBar";
+import SortControls from "./_components/SortControls";
+import FilterControls from "./_components/FilterControls";
+import Pagination from "./_components/Pagination";
 
 import styles from "./page.module.css";
 
 type SearchParams = {
   origin?: string;
   destination?: string;
-
   dateFrom?: string;
   dateTo?: string;
-
   carrier?: string;
   transshipments?: string;
   maxDuration?: string;
-
   sort?: string;
   order?: string;
+  page?: string;
 };
 
 export default async function SearchPage({
@@ -32,20 +32,76 @@ export default async function SearchPage({
 }) {
   const params = await searchParams;
 
+  // Текущая страница результатов
+  const requestedPage = Number(params.page ?? "1");
+
+  const currentPage =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
+
+  // Параметры поиска
   const {
     origin,
     destination,
     dateFrom,
     dateTo,
-
     carrier,
     transshipments,
     maxDuration,
-
     sort = "departure",
     order = "asc",
   } = params;
 
+  // Сортировка
+  const sortBy = sort === "arrival" || sort === "duration" ? sort : "departure";
+
+  const sortOrder = order === "desc" ? "desc" : "asc";
+
+  // Максимальная длительность перевозки
+  const durationNumber = maxDuration ? Number(maxDuration) : undefined;
+
+  const validMaxDuration =
+    durationNumber !== undefined &&
+    Number.isFinite(durationNumber) &&
+    durationNumber > 0
+      ? durationNumber
+      : undefined;
+
+  // Проверяем, подключён ли backend
+  const isMockMode = !process.env.API_BASE_URL;
+
+  // По умолчанию показываем рейсы с отправлением от сегодняшнего дня
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Moscow",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+  const effectiveDateFrom = dateFrom || (isMockMode ? "" : today);
+
+  // Получаем рейсы через API-клиент
+  const response = await getSailings({
+    origin,
+    destination,
+    dateFrom: effectiveDateFrom,
+    dateTo,
+    carrier,
+    transfers:
+      transshipments === "direct"
+        ? "direct"
+        : transshipments === "withTransfers"
+          ? "with"
+          : "any",
+    maxDuration: validMaxDuration,
+    sortBy,
+    sortOrder,
+    page: currentPage,
+    pageSize: 10,
+  });
+
+  // Основные параметры поиска
   const searchQueryParams = new URLSearchParams();
 
   if (origin) {
@@ -56,14 +112,13 @@ export default async function SearchPage({
     searchQueryParams.set("destination", destination);
   }
 
-  if (dateFrom) {
-    searchQueryParams.set("dateFrom", dateFrom);
-  }
+  searchQueryParams.set("dateFrom", effectiveDateFrom);
 
   if (dateTo) {
     searchQueryParams.set("dateTo", dateTo);
   }
 
+  // Все параметры результатов поиска
   const resultsQueryParams = new URLSearchParams(searchQueryParams);
 
   if (carrier) {
@@ -78,75 +133,34 @@ export default async function SearchPage({
     resultsQueryParams.set("maxDuration", maxDuration);
   }
 
-  resultsQueryParams.set("sort", sort);
-  resultsQueryParams.set("order", order);
+  resultsQueryParams.set("sort", sortBy);
+  resultsQueryParams.set("order", sortOrder);
+
+  if (currentPage > 1) {
+    resultsQueryParams.set("page", String(currentPage));
+  }
 
   const resultsQuery = resultsQueryParams.toString();
 
-  const resultsUrl = `/search?${resultsQuery}`;
+  const resultsUrl = resultsQuery ? `/search?${resultsQuery}` : "/search";
 
-  const filteredSailings = sailings.filter((sailing) => {
-    const departureDate = sailing.departure.local.split("T")[0];
-
-    const matchesOrigin = !origin || sailing.origin === origin;
-
-    const matchesDestination =
-      !destination || sailing.destination === destination;
-
-    const matchesDateFrom = !dateFrom || departureDate >= dateFrom;
-
-    const matchesDateTo = !dateTo || departureDate <= dateTo;
-
-    const matchesCarrier = !carrier || sailing.carrier === carrier;
-
-    const matchesTransshipments =
-      !transshipments ||
-      (transshipments === "direct"
-        ? sailing.transshipments === 0
-        : sailing.transshipments > 0);
-
-    const durationLimit = maxDuration ? Number(maxDuration) : null;
-
-    const matchesDuration =
-      durationLimit === null || sailing.transitDays <= durationLimit;
-
-    return (
-      matchesOrigin &&
-      matchesDestination &&
-      matchesDateFrom &&
-      matchesDateTo &&
-      matchesCarrier &&
-      matchesTransshipments &&
-      matchesDuration
-    );
-  });
-
-  const sortedSailings = [...filteredSailings].sort((a, b) => {
-    let result: number;
-
-    if (sort === "arrival") {
-      result =
-        new Date(a.arrival.local).getTime() -
-        new Date(b.arrival.local).getTime();
-    } else if (sort === "duration") {
-      result = a.transitDays - b.transitDays;
-    } else {
-      result =
-        new Date(a.departure.local).getTime() -
-        new Date(b.departure.local).getTime();
-    }
-
-    return order === "desc" ? -result : result;
-  });
-
+  // Список перевозчиков для фильтров
   const carriers = [
-    ...new Set(sailings.map((sailing) => sailing.carrier)),
+    ...new Set(
+      (isMockMode ? mockSailings : response.items).map(
+        (sailing) => sailing.carrier.code,
+      ),
+    ),
   ].sort();
+
+  // Количество найденных рейсов
+  const resultsCount = response.total;
 
   return (
     <section className={styles.results}>
+      {/* Навигационная цепочка */}
       <div className={styles.breadcrumbs}>
-        <Link href="https://cargotime.ru/tracking">Главная</Link>
+        <Link href="/">Главная</Link>
 
         <span>—</span>
 
@@ -157,18 +171,18 @@ export default async function SearchPage({
         <Link href={resultsUrl}>Результаты поиска</Link>
       </div>
 
+      {/* Форма поиска */}
       <SearchBar />
 
       <div className={styles.searchLayout}>
-        <FilterControls
-          carriers={carriers}
-          resultsCount={filteredSailings.length}
-        />
+        {/* Фильтры */}
+        <FilterControls carriers={carriers} resultsCount={resultsCount} />
 
+        {/* Результаты поиска */}
         <div className={styles.resultsColumn}>
           <SortControls />
 
-          {filteredSailings.length === 0 ? (
+          {response.items.length === 0 ? (
             <div className={styles.empty}>
               <h2>Рейсы не найдены</h2>
 
@@ -176,7 +190,7 @@ export default async function SearchPage({
             </div>
           ) : (
             <div className={styles.list}>
-              {sortedSailings.map((sailing) => (
+              {response.items.map((sailing) => (
                 <RouteCard
                   key={sailing.id}
                   sailing={sailing}
@@ -185,6 +199,12 @@ export default async function SearchPage({
               ))}
             </div>
           )}
+
+          {/* Пагинация под карточками рейсов */}
+          <Pagination
+            currentPage={response.page}
+            totalPages={response.totalPages}
+          />
         </div>
       </div>
     </section>

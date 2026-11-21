@@ -1,3 +1,6 @@
+
+/* Главный блок */
+
 .hero {
   max-width: 1280px;
   margin: 0 auto;
@@ -12,11 +15,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-
   margin-bottom: 24px;
-
   color: #737373;
-
   font-size: 14px;
 }
 
@@ -37,14 +37,10 @@
 
 .title {
   margin: 0;
-
   color: #111111;
-
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 700;
-
   line-height: 1.05;
-
   letter-spacing: -2px;
 }
 
@@ -54,13 +50,9 @@
 
 .description {
   max-width: 680px;
-
   margin-top: 28px;
-
   color: #606060;
-
   font-size: 18px;
-
   line-height: 1.7;
 }
 
@@ -70,17 +62,13 @@
 .searchSection {
   max-width: 1280px;
   margin: 0 auto;
-
   padding: 0 24px 80px;
 }
 
 .searchCard {
   padding: 40px;
-
   background: #ffffff;
-
   border-radius: 28px;
-
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 }
 
@@ -88,23 +76,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   margin-bottom: 32px;
 }
 
 .searchHeader h2 {
   margin: 0;
-
   color: #171717;
-
   font-size: 26px;
 }
 
 .searchHeader p {
   margin: 8px 0 0;
-
   color: #737373;
-
   font-size: 14px;
 }
 
@@ -112,39 +95,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 48px;
   height: 48px;
-
   color: #d9291c;
-
   font-size: 22px;
-
   background: #fff0ee;
-
   border-radius: 50%;
 }
 
 
-/* Форма */
+/* Форма поиска */
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
   gap: 20px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-
   gap: 9px;
+  min-width: 0;
 }
 
 .field label {
   color: #404040;
-
   font-size: 14px;
   font-weight: 500;
 }
@@ -152,21 +131,14 @@
 .field select,
 .field input {
   width: 100%;
-
   padding: 14px 16px;
-
   color: #171717;
-
   font-family: inherit;
   font-size: 15px;
-
   background: #f7f7f7;
-
   border: 1px solid #e5e5e5;
   border-radius: 12px;
-
   outline: none;
-
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease;
@@ -175,33 +147,99 @@
 .field select:focus,
 .field input:focus {
   background: #ffffff;
-
   border-color: #d9291c;
 }
+
+
+/* Группа портов */
+
+.portsGroup {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    40px
+    minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.portsGroup .field {
+  min-width: 0;
+}
+
+/* Автозаполнение портов */
+
+.field :global([role="combobox"]) {
+  width: 100%;
+  padding: 14px 16px;
+  color: #171717;
+  font-family: inherit;
+  font-size: 15px;
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  outline: none;
+}
+
+.field :global([role="combobox"]:focus) {
+  background: #ffffff;
+  border-color: #d9291c;
+}
+
+
+/* Кнопка обмена портов */
+
+.swapButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 48px;
+  padding: 0;
+  color: #d9291c;
+  font-family: inherit;
+  font-size: 26px;
+  background: #fff0ee;
+  border: 1px solid #f4d1cc;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.swapButton:hover {
+  color: #ffffff;
+  background: #d9291c;
+  transform: rotate(180deg);
+}
+
+.swapButton:focus-visible {
+  outline: 2px solid #d9291c;
+  outline-offset: 3px;
+}
+
+
+/* Кнопка поиска */
 
 .searchFooter {
   margin-top: 32px;
   padding-top: 24px;
-
   border-top: 1px solid #eeeeee;
 }
 
 .searchFooter button {
   padding: 14px 30px;
-
   color: #ffffff;
-
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
-
   background: #d9291c;
-
   border: none;
   border-radius: 12px;
-
   cursor: pointer;
-
   transition:
     background-color 0.2s ease,
     transform 0.2s ease;
@@ -209,7 +247,6 @@
 
 .searchFooter button:hover {
   background: #b91f15;
-
   transform: translateY(-1px);
 }
 
@@ -219,57 +256,53 @@
 .aboutSection {
   max-width: 1280px;
   margin: 0 auto;
-
   padding: 0 24px 20px;
 }
 
 .aboutCard {
   padding: 48px;
-
   color: #ffffff;
-
   background: #171717;
-
   border-radius: 28px;
 }
 
 .aboutLabel {
   margin: 0 0 12px;
-
   color: #ef6259;
-
   font-size: 14px;
   font-weight: 600;
 }
 
 .aboutCard h2 {
   max-width: 650px;
-
   margin: 0;
-
   font-size: 36px;
-
   line-height: 1.2;
 }
 
 .aboutText {
   max-width: 700px;
-
   margin-top: 20px;
-
   color: #a3a3a3;
-
   line-height: 1.7;
 }
 
 
-/* Адаптивность */
+/* Адаптивность: планшеты */
 
 @media (max-width: 1000px) {
   .formGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .portsGroup {
+    grid-column: 1 / -1;
   }
 }
+
+
+/* Адаптивность: телефоны */
 
 @media (max-width: 650px) {
   .hero {
@@ -289,7 +322,23 @@
   }
 
   .formGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .portsGroup {
+    grid-column: 1;
+    grid-template-columns:
+      minmax(0, 1fr)
+      40px
+      minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .swapButton {
+    width: 40px;
+    height: 48px;
+    font-size: 22px;
   }
 
   .arrow {

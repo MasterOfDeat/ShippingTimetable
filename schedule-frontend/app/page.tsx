@@ -1,4 +1,6 @@
+
 import Link from "next/link";
+import HomeSearchForm from "./HomeSearchForm";
 import styles from "./page.module.css";
 
 type SearchParams = {
@@ -33,8 +35,9 @@ export default async function Home({
           </h1>
 
           <p className={styles.description}>
-            Выберите порт отправления, порт назначения и период поездки. Сервис
-            покажет доступные варианты и поможет подобрать удобный маршрут.
+            Выберите порт отправления, порт назначения и период поездки.
+            Сервис покажет доступные варианты и поможет подобрать
+            удобный маршрут.
           </p>
         </div>
       </section>
@@ -50,71 +53,12 @@ export default async function Home({
             <div className={styles.arrow}>↗</div>
           </div>
 
-          <form action="/search" method="GET">
-            <div className={styles.formGrid}>
-              <div className={styles.field}>
-                <label htmlFor="departurePort">Откуда</label>
-
-                <select
-                  id="departurePort"
-                  name="origin"
-                  defaultValue={origin ?? ""}
-                  required
-                >
-                  <option value="" disabled>
-                    Выберите порт
-                  </option>
-
-                  <option value="CNSHA">Шанхай (CNSHA)</option>
-
-                  <option value="CNNGB">Нинбо (CNNGB)</option>
-                </select>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="arrivalPort">Куда</label>
-
-                <select
-                  id="arrivalPort"
-                  name="destination"
-                  defaultValue={destination ?? ""}
-                  required
-                >
-                  <option value="" disabled>
-                    Выберите порт
-                  </option>
-
-                  <option value="NLRTM">Роттердам (NLRTM)</option>
-                </select>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="dateFrom">Дата с</label>
-
-                <input
-                  id="dateFrom"
-                  name="dateFrom"
-                  type="date"
-                  defaultValue={dateFrom ?? ""}
-                />
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="dateTo">Дата по</label>
-
-                <input
-                  id="dateTo"
-                  name="dateTo"
-                  type="date"
-                  defaultValue={dateTo ?? ""}
-                />
-              </div>
-            </div>
-
-            <div className={styles.searchFooter}>
-              <button type="submit">Найти рейсы</button>
-            </div>
-          </form>
+          <HomeSearchForm
+            initialOrigin={origin}
+            initialDestination={destination}
+            initialDateFrom={dateFrom}
+            initialDateTo={dateTo}
+          />
         </div>
       </section>
     </>

@@ -45,6 +45,7 @@ export default function FilterControls({
     setOrDelete(params, "transshipments", transshipments);
 
     setOrDelete(params, "maxDuration", maxDuration);
+    params.delete("page");
 
     router.replace(`${pathname}?${params.toString()}`, {
       scroll: false,
@@ -59,6 +60,7 @@ export default function FilterControls({
     params.delete("carrier");
     params.delete("transshipments");
     params.delete("maxDuration");
+    params.delete("page");
 
     router.replace(`${pathname}?${params.toString()}`, {
       scroll: false,

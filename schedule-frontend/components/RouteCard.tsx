@@ -1,7 +1,7 @@
+
 import Link from "next/link";
 
-import type { Sailing, SailingDateTime } from "../types/sailing";
-import { getPortName } from "../data/ports";
+import type { Sailing } from "../types/sailing";
 
 import styles from "./RouteCard.module.css";
 
@@ -15,34 +15,41 @@ interface RouteCardProps {
   searchQuery?: string;
 }
 
-export default function RouteCard({ sailing, searchQuery }: RouteCardProps) {
+export default function RouteCard({
+  sailing,
+  searchQuery,
+}: RouteCardProps) {
   const departure = formatSailingDateTime(sailing.departure);
-
   const arrival = formatSailingDateTime(sailing.arrival);
 
   const detailsUrl = searchQuery
     ? `/routes/${sailing.id}?${searchQuery}`
     : `/routes/${sailing.id}`;
+
   return (
     <article className={styles.card}>
       <div className={styles.cardTop}>
         <div>
-          <span className={styles.carrier}>{sailing.carrier}</span>
+          <span className={styles.carrier}>
+            {sailing.carrier.name}
+          </span>
 
           <h2>
-            {getPortName(sailing.origin)}
+            {sailing.origin.name}
             <span> → </span>
-            {getPortName(sailing.destination)}
+            {sailing.destination.name}
           </h2>
 
           <p className={styles.portCodes}>
-            {sailing.origin} → {sailing.destination}
+            {sailing.origin.code} → {sailing.destination.code}
           </p>
         </div>
 
         <span
           className={
-            sailing.transshipments === 0 ? styles.direct : styles.transfer
+            sailing.transshipments === 0
+              ? styles.direct
+              : styles.transfer
           }
         >
           {formatTransshipments(sailing.transshipments)}
@@ -51,7 +58,9 @@ export default function RouteCard({ sailing, searchQuery }: RouteCardProps) {
 
       <div className={styles.schedule}>
         <div>
-          <span className={styles.label}>Отправление</span>
+          <span className={styles.label}>
+            Отправление
+          </span>
 
           <div className={styles.dateTime}>
             <strong>{departure.date}</strong>
@@ -66,7 +75,9 @@ export default function RouteCard({ sailing, searchQuery }: RouteCardProps) {
         </div>
 
         <div className={styles.arrival}>
-          <span className={styles.label}>Прибытие</span>
+          <span className={styles.label}>
+            Прибытие
+          </span>
 
           <div className={styles.dateTime}>
             <strong>{arrival.date}</strong>
@@ -78,15 +89,34 @@ export default function RouteCard({ sailing, searchQuery }: RouteCardProps) {
       <div className={styles.cardBottom}>
         <div className={styles.details}>
           <span>
-            Длительность: <strong>{sailing.transitDays} дн.</strong>
+            Длительность:{" "}
+            <strong>{sailing.transitDays} дн.</strong>
           </span>
 
           <span>
-            Линия: <strong>{sailing.carrier}</strong>
+            Линия:{" "}
+            <strong>{sailing.carrier.name}</strong>
           </span>
+
+          {sailing.vessel.name && (
+            <span>
+              Судно:{" "}
+              <strong>{sailing.vessel.name}</strong>
+            </span>
+          )}
+
+          {sailing.voyage && (
+            <span>
+              Рейс судна:{" "}
+              <strong>{sailing.voyage}</strong>
+            </span>
+          )}
         </div>
 
-        <Link href={detailsUrl} className={styles.detailsButton}>
+        <Link
+          href={detailsUrl}
+          className={styles.detailsButton}
+        >
           Подробнее
         </Link>
       </div>

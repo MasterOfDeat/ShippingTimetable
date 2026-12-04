@@ -274,3 +274,47 @@ export async function getPorts(query = "", limit = 20): Promise<PortsResponse> {
 
   return (await response.json()) as PortsResponse;
 }
+
+export interface FetchStatusItem {
+  carrier: string;
+  origin: string;
+  destination: string;
+  lastAttemptAt: string | null;
+  lastSuccessAt: string | null;
+  lastStatus: "OK" | "EMPTY" | "ERROR" | "BLOCKED";
+  lastMessage: string | null;
+}
+
+export interface FetchStatusResponse {
+  items: FetchStatusItem[];
+}
+
+export async function getFetchStatus(
+  origin?: string,
+  destination?: string,
+  carrier?: string,
+): Promise<FetchStatusResponse> {
+  if (!API_BASE_URL) {
+    return { items: [] };
+  }
+
+  const params = new URLSearchParams();
+
+  if (origin) params.set("origin", origin);
+  if (destination) params.set("destination", destination);
+  if (carrier) params.set("carrier", carrier);
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/fetch-status?${params.toString()}`,
+    {
+      cache: "no-store",
+    },
+  );
+
+  await checkResponse(
+    response,
+    "Не удалось получить информацию об обновлении расписаний",
+  );
+
+  return (await response.json()) as FetchStatusResponse;
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { getSailings } from "../../lib/api";
+import { getSailings, getFetchStatus } from "../../lib/api";
+import FetchStatusInfo from "../../components/FetchStatusInfo";
 import { sailings as mockSailings } from "../../data/sailings";
 
 import RouteCard from "../../components/RouteCard";
@@ -101,6 +102,26 @@ export default async function SearchPage({
     pageSize: 10,
   });
 
+  const fetchStatusResponse = await getFetchStatus();
+
+  const allStatuses = fetchStatusResponse.items;
+
+  // Направления, обновлявшиеся за последние 3 дня
+  const threeDaysAgo = Date.now() - 3 * 24 * 60 * 60 * 1000;
+
+  const recentStatuses = allStatuses.filter((item) => {
+    if (!item.lastAttemptAt) return false;
+
+    return new Date(item.lastAttemptAt).getTime() >= threeDaysAgo;
+  });
+
+  const availableStatuses =
+    recentStatuses.length > 0 ? recentStatuses : allStatuses;
+
+  const directionStatuses = availableStatuses.filter(
+    (item) => item.origin === origin && item.destination === destination,
+  );
+
   // Основные параметры поиска
   const searchQueryParams = new URLSearchParams();
 
@@ -147,9 +168,9 @@ export default async function SearchPage({
   // Список перевозчиков для фильтров
   const carriers = [
     ...new Set(
-      (isMockMode ? mockSailings : response.items).map(
-        (sailing) => sailing.carrier.code,
-      ),
+      isMockMode
+        ? mockSailings.map((sailing) => sailing.carrier.code)
+        : directionStatuses.map((item) => item.carrier),
     ),
   ].sort();
 
@@ -180,6 +201,8 @@ export default async function SearchPage({
 
         {/* Результаты поиска */}
         <div className={styles.resultsColumn}>
+          <FetchStatusInfo items={directionStatuses} />
+
           <SortControls />
 
           {response.items.length === 0 ? (

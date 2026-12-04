@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { PortOption, PortsResponse } from "../../../lib/api";
+import { getPortFullName } from "../../../data/ports";
 
 import styles from "./PortAutocomplete.module.css";
 
@@ -60,12 +60,10 @@ export default function PortAutocomplete({
         setPorts(data.items);
 
         // Показываем название выбранного порта
-        const selected = data.items.find(
-          (port) => port.code === selectedCode,
-        );
+        const selected = data.items.find((port) => port.code === selectedCode);
 
         if (selected && query === selectedCode) {
-          setQuery(`${selected.name} (${selected.code})`);
+          setQuery(getPortFullName(selected.code));
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -104,7 +102,7 @@ export default function PortAutocomplete({
 
   function handleSelect(port: PortOption) {
     setSelectedCode(port.code);
-    setQuery(`${port.name} (${port.code})`);
+    setQuery(getPortFullName(port.code));
     setActiveIndex(-1);
     setIsOpen(false);
 
@@ -112,9 +110,7 @@ export default function PortAutocomplete({
     onSelect?.(port.code);
   }
 
-  function handleKeyDown(
-    event: React.KeyboardEvent<HTMLInputElement>,
-  ) {
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Tab") {
       setIsOpen(false);
       setActiveIndex(-1);
@@ -206,26 +202,14 @@ export default function PortAutocomplete({
         }}
       />
 
-      <input
-        type="hidden"
-        name={name}
-        value={selectedCode}
-      />
+      <input type="hidden" name={name} value={selectedCode} />
 
       {isOpen && (
-        <div
-          id={listId}
-          className={styles.dropdown}
-          role="listbox"
-        >
-          {isLoading && (
-            <p className={styles.message}>Поиск...</p>
-          )}
+        <div id={listId} className={styles.dropdown} role="listbox">
+          {isLoading && <p className={styles.message}>Поиск...</p>}
 
           {error && (
-            <p className={`${styles.message} ${styles.error}`}>
-              {error}
-            </p>
+            <p className={`${styles.message} ${styles.error}`}>{error}</p>
           )}
 
           {!isLoading &&
@@ -239,24 +223,18 @@ export default function PortAutocomplete({
                 role="option"
                 aria-selected={index === activeIndex}
                 className={`${styles.option} ${
-                  index === activeIndex
-                    ? styles.optionActive
-                    : ""
+                  index === activeIndex ? styles.optionActive : ""
                 }`}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => handleSelect(port)}
               >
-                {port.name} ({port.code})
+                {getPortFullName(port.code)}
               </button>
             ))}
 
-          {!isLoading &&
-            !error &&
-            ports.length === 0 && (
-              <p className={styles.message}>
-                Порты не найдены
-              </p>
-            )}
+          {!isLoading && !error && ports.length === 0 && (
+            <p className={styles.message}>Порты не найдены</p>
+          )}
         </div>
       )}
     </div>

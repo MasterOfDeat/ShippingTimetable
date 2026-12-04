@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getSailingById } from "../../../lib/api";
+import { getPortName } from "../../../data/ports";
 
 import {
   formatSailingDateTime,
@@ -87,14 +88,12 @@ export default async function RoutePage({
 
       <div className={styles.header}>
         <div>
-          <span className={styles.carrier}>
-            {sailing.carrier.name}
-          </span>
+          <span className={styles.carrier}>{sailing.carrier.name}</span>
 
           <h1>
-            {sailing.origin.name}
+            {getPortName(sailing.origin.code)} — {sailing.origin.name}
             <span> → </span>
-            {sailing.destination.name}
+            {getPortName(sailing.destination.code)} — {sailing.destination.name}
           </h1>
 
           <p className={styles.codes}>
@@ -106,9 +105,7 @@ export default async function RoutePage({
 
         <span
           className={
-            sailing.transshipments === 0
-              ? styles.direct
-              : styles.transfer
+            sailing.transshipments === 0 ? styles.direct : styles.transfer
           }
         >
           {formatTransshipments(sailing.transshipments)}
@@ -122,13 +119,11 @@ export default async function RoutePage({
           <strong>{departure.date}</strong>
 
           {departure.time && (
-            <span className={styles.time}>
-              {departure.time}
-            </span>
+            <span className={styles.time}>{departure.time}</span>
           )}
 
           <span className={styles.port}>
-            {sailing.origin.name}
+            {getPortName(sailing.origin.code)} — {sailing.origin.name}
             <small>{sailing.origin.code}</small>
           </span>
         </div>
@@ -144,14 +139,10 @@ export default async function RoutePage({
 
           <strong>{arrival.date}</strong>
 
-          {arrival.time && (
-            <span className={styles.time}>
-              {arrival.time}
-            </span>
-          )}
+          {arrival.time && <span className={styles.time}>{arrival.time}</span>}
 
           <span className={styles.port}>
-            {sailing.destination.name}
+            {getPortName(sailing.destination.code)} — {sailing.destination.name}
             <small>{sailing.destination.code}</small>
           </span>
         </div>
@@ -171,9 +162,7 @@ export default async function RoutePage({
         <div className={styles.detail}>
           <span>Пересадки</span>
           <strong>
-            {sailing.transshipments === 0
-              ? "Нет"
-              : sailing.transshipments}
+            {sailing.transshipments === 0 ? "Нет" : sailing.transshipments}
           </strong>
         </div>
 
@@ -188,9 +177,7 @@ export default async function RoutePage({
 
         <div className={styles.detail}>
           <span>Судно</span>
-          <strong>
-            {sailing.vessel.name || "Не указано"}
-          </strong>
+          <strong>{sailing.vessel.name || "Не указано"}</strong>
         </div>
 
         {sailing.voyage && (
@@ -203,9 +190,7 @@ export default async function RoutePage({
         {(sailing.service.name || sailing.service.code) && (
           <div className={styles.detail}>
             <span>Сервис</span>
-            <strong>
-              {sailing.service.name || sailing.service.code}
-            </strong>
+            <strong>{sailing.service.name || sailing.service.code}</strong>
           </div>
         )}
 
@@ -219,9 +204,7 @@ export default async function RoutePage({
 
       {sailing.legs.length > 0 && (
         <section className={styles.extraSection}>
-          <h2 className={styles.sectionTitle}>
-            Участки маршрута
-          </h2>
+          <h2 className={styles.sectionTitle}>Участки маршрута</h2>
 
           <div className={styles.extraGrid}>
             {[...sailing.legs]
@@ -236,16 +219,15 @@ export default async function RoutePage({
                   : null;
 
                 return (
-                  <div
-                    className={styles.legCard}
-                    key={leg.sequence}
-                  >
+                  <div className={styles.legCard} key={leg.sequence}>
                     <span className={styles.legNumber}>
                       Участок {leg.sequence}
                     </span>
 
                     <strong className={styles.legRoute}>
-                      {leg.from.name} → {leg.to.name}
+                      {getPortName(leg.from.code)} — {leg.from.name}
+                      {" → "}
+                      {getPortName(leg.to.code)} — {leg.to.name}
                     </strong>
 
                     <span className={styles.legMeta}>
@@ -253,25 +235,20 @@ export default async function RoutePage({
                     </span>
 
                     <span className={styles.legMeta}>
-                      Тип перевозки:{" "}
-                      {legModeNames[leg.mode] || leg.mode}
+                      Тип перевозки: {legModeNames[leg.mode] || leg.mode}
                     </span>
 
                     {legDeparture && (
                       <span className={styles.legMeta}>
                         Отправление: {legDeparture.date}
-                        {legDeparture.time
-                          ? `, ${legDeparture.time}`
-                          : ""}
+                        {legDeparture.time ? `, ${legDeparture.time}` : ""}
                       </span>
                     )}
 
                     {legArrival && (
                       <span className={styles.legMeta}>
                         Прибытие: {legArrival.date}
-                        {legArrival.time
-                          ? `, ${legArrival.time}`
-                          : ""}
+                        {legArrival.time ? `, ${legArrival.time}` : ""}
                       </span>
                     )}
 
@@ -295,9 +272,7 @@ export default async function RoutePage({
 
       {sailing.cutoffs.length > 0 && (
         <section className={styles.extraSection}>
-          <h2 className={styles.sectionTitle}>
-            Сроки сдачи груза
-          </h2>
+          <h2 className={styles.sectionTitle}>Сроки сдачи груза</h2>
 
           <div className={styles.extraGrid}>
             {sailing.cutoffs.map((cutoff, index) => {
@@ -314,9 +289,7 @@ export default async function RoutePage({
 
                   <strong className={styles.cutoffDate}>
                     {formatted.date}
-                    {formatted.time
-                      ? `, ${formatted.time}`
-                      : ""}
+                    {formatted.time ? `, ${formatted.time}` : ""}
                   </strong>
                 </div>
               );

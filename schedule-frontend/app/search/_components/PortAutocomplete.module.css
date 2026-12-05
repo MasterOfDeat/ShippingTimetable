@@ -1,4 +1,3 @@
-
 .container {
   position: relative;
   width: 100%;
@@ -14,6 +13,53 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+.inputWrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.inputWrapper > .input {
+  padding-right: 42px;
+}
+
+.inputWrapper > .clearButton {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  padding: 0;
+
+  color: #737373;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.inputWrapper > .clearButton:hover {
+  color: #d9291c;
+  background: #fff1ef;
+}
+
+.clearButton:focus-visible {
+  outline: 2px solid #d9291c;
+  outline-offset: 2px;
 }
 
 .dropdown {

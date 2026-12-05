@@ -18,15 +18,28 @@ export function getPortName(code: string): string {
 }
 
 // Полное название: русский — английский (код)
-export function getPortFullName(code: string): string {
+export function getPortFullName(code: string, apiName?: string): string {
   const russian = ports[code];
-  const english = portsEnglish[code];
+  const english = apiName || portsEnglish[code];
 
-  if (russian && english) {
+  if (russian && english && russian !== english) {
     return `${russian} — ${english} (${code})`;
   }
 
-  return russian ?? english
-    ? `${russian ?? english} (${code})`
-    : code;
+  const name = russian || english;
+
+  return name ? `${name} (${code})` : code;
+}
+
+export function getPortDisplayName(
+  code: string,
+  apiName: string,
+): string {
+  const russian = ports[code];
+
+  if (russian && apiName && russian !== apiName) {
+    return `${russian} — ${apiName}`;
+  }
+
+  return russian || apiName || code;
 }

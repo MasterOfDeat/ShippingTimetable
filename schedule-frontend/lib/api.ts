@@ -1,5 +1,7 @@
-import type { Sailing } from "../types/sailing";
+import type { Sailing, SailingStatus } from "../types/sailing";
 import { sailings as mockSailings } from "../data/sailings";
+import { fetchStatus as mockFetchStatus } from "../data/fetchStatus";
+import { getPortName } from "../data/ports";
 
 const API_BASE_URL = process.env.API_BASE_URL?.replace(/\/+$/, "");
 
@@ -8,6 +10,8 @@ export interface SailingsQuery {
   destination?: string;
   dateFrom?: string;
   dateTo?: string;
+  arrivalFrom?: string;
+  arrivalTo?: string;
   carrier?: string;
   transfers?: "any" | "direct" | "with";
   maxDuration?: number;
@@ -15,6 +19,7 @@ export interface SailingsQuery {
   sortOrder?: "asc" | "desc";
   page?: number;
   pageSize?: number;
+  status?: SailingStatus;
 }
 
 export interface SailingsResponse {
@@ -38,20 +43,40 @@ export interface PortsResponse {
 const mockPorts: PortOption[] = [
   {
     code: "CNSHA",
-    name: "Шанхай",
-    country: "Китай",
+    name: "Shanghai",
+    country: "CN",
   },
   {
     code: "CNNGB",
-    name: "Нинбо",
-    country: "Китай",
+    name: "Ningbo",
+    country: "CN",
   },
   {
     code: "NLRTM",
-    name: "Роттердам",
-    country: "Нидерланды",
+    name: "Rotterdam",
+    country: "NL",
+  },
+  {
+    code: "USLAX",
+    name: "Los Angeles",
+    country: "US",
   },
 ];
+
+function getCurrentMoscowDate(): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Moscow",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
+}
 
 function normalizePositiveInteger(
   value: number | undefined,
@@ -105,15 +130,20 @@ export async function getSailings(
 
   if (!API_BASE_URL) {
     const filtered = mockSailings.filter((sailing) => {
-      const departureDate = sailing.departure.local.split("T")[0];
+      const departureDate = sailing.departure?.local?.split("T")[0];
+      const arrivalDate = sailing.arrival?.local?.split("T")[0];
 
       return (
-        sailing.status === "ACTIVE" &&
+        sailing.status === (query.status ?? "ACTIVE") &&
         (!query.origin || sailing.origin.code === query.origin) &&
         (!query.destination ||
           sailing.destination.code === query.destination) &&
-        (!query.dateFrom || departureDate >= query.dateFrom) &&
-        (!query.dateTo || departureDate <= query.dateTo) &&
+        (!query.dateFrom ||
+          (departureDate && departureDate >= query.dateFrom)) &&
+        (!query.dateTo || (departureDate && departureDate <= query.dateTo)) &&
+        (!query.arrivalFrom ||
+          (arrivalDate && arrivalDate >= query.arrivalFrom)) &&
+        (!query.arrivalTo || (arrivalDate && arrivalDate <= query.arrivalTo)) &&
         (!query.carrier || sailing.carrier.code === query.carrier) &&
         (!query.transfers ||
           query.transfers === "any" ||
@@ -176,6 +206,18 @@ export async function getSailings(
   params.set("origin", query.origin);
   params.set("destination", query.destination);
 
+  // Проверяем, указал ли пользователь хотя бы одну дату
+  const hasDateFilters = Boolean(
+    query.dateFrom || query.dateTo || query.arrivalFrom || query.arrivalTo,
+  );
+
+  // По умолчанию показываем будущие рейсы,
+  // только если оба периода не заданы
+  if (!hasDateFilters) {
+    params.set("dateFrom", getCurrentMoscowDate());
+  }
+
+  // Период отправления
   if (query.dateFrom) {
     params.set("dateFrom", query.dateFrom);
   }
@@ -184,11 +226,21 @@ export async function getSailings(
     params.set("dateTo", query.dateTo);
   }
 
+  // Период прибытия
+  if (query.arrivalFrom) {
+    params.set("arrivalFrom", query.arrivalFrom);
+  }
+
+  if (query.arrivalTo) {
+    params.set("arrivalTo", query.arrivalTo);
+  }
+
   if (query.carrier) {
     params.set("carrier", query.carrier);
   }
 
   params.set("transfers", query.transfers ?? "any");
+  params.set("status", query.status ?? "ACTIVE");
 
   if (query.maxDuration !== undefined) {
     params.set("maxDuration", String(query.maxDuration));
@@ -248,7 +300,8 @@ export async function getPorts(query = "", limit = 20): Promise<PortsResponse> {
       .filter(
         (port) =>
           port.code.toLowerCase().includes(normalizedQuery) ||
-          port.name.toLowerCase().includes(normalizedQuery),
+          port.name.toLowerCase().includes(normalizedQuery) ||
+          getPortName(port.code).toLowerCase().includes(normalizedQuery),
       )
       .slice(0, safeLimit);
 
@@ -295,7 +348,14 @@ export async function getFetchStatus(
   carrier?: string,
 ): Promise<FetchStatusResponse> {
   if (!API_BASE_URL) {
-    return { items: [] };
+    const items = mockFetchStatus.filter(
+      (item) =>
+        (!origin || item.origin === origin) &&
+        (!destination || item.destination === destination) &&
+        (!carrier || item.carrier === carrier),
+    );
+
+    return { items };
   }
 
   const params = new URLSearchParams();

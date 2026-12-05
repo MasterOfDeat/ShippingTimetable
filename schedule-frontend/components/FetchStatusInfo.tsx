@@ -1,12 +1,15 @@
 import type { FetchStatusItem } from "../lib/api";
 import styles from "./FetchStatusInfo.module.css";
+import { isStale } from "../utils/dateUtils";
 
 interface FetchStatusInfoProps {
   items: FetchStatusItem[];
 }
 
 function formatDate(value: string | null): string {
-  if (!value) return "Нет данных";
+  if (!value || !Number.isFinite(Date.parse(value))) {
+    return "Нет данных";
+  }
 
   return new Intl.DateTimeFormat("ru-RU", {
     timeZone: "Europe/Moscow",
@@ -18,9 +21,23 @@ function formatDate(value: string | null): string {
   }).format(new Date(value));
 }
 
-function getStatusInfo(item: FetchStatusItem) {
+export function getStatusInfo(item: FetchStatusItem) {
   switch (item.lastStatus) {
     case "OK":
+      if (!item.lastSuccessAt) {
+        return {
+          text: "Время последнего успешного обновления неизвестно",
+          className: styles.warning,
+        };
+      }
+
+      if (isStale(item.lastSuccessAt)) {
+        return {
+          text: `Данные могут быть устаревшими. Последнее обновление: ${formatDate(item.lastSuccessAt)}`,
+          className: styles.warning,
+        };
+      }
+
       return {
         text: `Данные обновлены: ${formatDate(item.lastSuccessAt)}`,
         className: styles.ok,
@@ -35,7 +52,7 @@ function getStatusInfo(item: FetchStatusItem) {
     case "ERROR":
       return {
         text: item.lastSuccessAt
-          ? `Не удалось обновить расписание. Показаны ранее сохранённые данные от ${formatDate(item.lastSuccessAt)}`
+          ? `Не удалось обновить расписание. Последнее успешное обновление: ${formatDate(item.lastSuccessAt)}. Данные могут быть устаревшими`
           : "Не удалось обновить расписание. Время успешного обновления неизвестно",
         className: styles.error,
       };
@@ -57,9 +74,7 @@ export default function FetchStatusInfo({ items }: FetchStatusInfoProps) {
 
   return (
     <details className={styles.container}>
-      <summary className={styles.title}>
-        Актуальность расписаний
-      </summary>
+      <summary className={styles.title}>Актуальность расписаний</summary>
 
       <ul className={styles.list}>
         {items.map((item) => {

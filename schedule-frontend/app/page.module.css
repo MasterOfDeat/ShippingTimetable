@@ -172,7 +172,7 @@
 
 .field :global([role="combobox"]) {
   width: 100%;
-  padding: 14px 16px;
+  padding: 14px 42px 14px 16px;
   color: #171717;
   font-family: inherit;
   font-size: 15px;
@@ -304,6 +304,9 @@
 
 /* Адаптивность: телефоны */
 
+
+/* Адаптивность: телефоны */
+
 @media (max-width: 650px) {
   .hero {
     padding-top: 56px;
@@ -328,17 +331,23 @@
 
   .portsGroup {
     grid-column: 1;
-    grid-template-columns:
-      minmax(0, 1fr)
-      40px
-      minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
   }
 
   .swapButton {
     width: 40px;
-    height: 48px;
+    height: 40px;
     font-size: 22px;
+    justify-self: center;
+    align-self: center;
+    margin: 0;
+    transform: rotate(90deg);
+  }
+
+  .swapButton:hover {
+    transform: rotate(270deg);
   }
 
   .arrow {

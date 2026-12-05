@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { Sailing } from "../types/sailing";
-import { getPortName } from "../data/ports";
+import { getPortDisplayName } from "../data/ports";
 
 import styles from "./RouteCard.module.css";
 
@@ -30,9 +30,12 @@ export default function RouteCard({ sailing, searchQuery }: RouteCardProps) {
           <span className={styles.carrier}>{sailing.carrier.name}</span>
 
           <h2>
-            {getPortName(sailing.origin.code)} — {sailing.origin.name}
+            {getPortDisplayName(sailing.origin.code, sailing.origin.name)}
             <span> → </span>
-            {getPortName(sailing.destination.code)} — {sailing.destination.name}
+            {getPortDisplayName(
+              sailing.destination.code,
+              sailing.destination.name,
+            )}
           </h2>
 
           <p className={styles.portCodes}>
@@ -85,7 +88,7 @@ export default function RouteCard({ sailing, searchQuery }: RouteCardProps) {
             Линия: <strong>{sailing.carrier.name}</strong>
           </span>
 
-          {sailing.vessel.name && (
+          {sailing.vessel?.name && (
             <span>
               Судно: <strong>{sailing.vessel.name}</strong>
             </span>

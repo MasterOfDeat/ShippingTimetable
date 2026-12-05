@@ -79,7 +79,7 @@ export class SailingsService {
 
     const value = this.getString(query, field);
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) {
       return this.validationError(field, 'Ожидается YYYY-MM-DD');
     }
 
@@ -111,8 +111,21 @@ export class SailingsService {
     const dateFrom = this.getDate(query, 'dateFrom');
     const dateTo = this.getDate(query, 'dateTo');
 
+    const arrivalFrom = this.getDate(query, 'arrivalFrom');
+    const arrivalTo = this.getDate(query, 'arrivalTo');
+
     if (dateFrom && dateTo && dateFrom > dateTo) {
-      this.validationError('dateTo', 'Дата окончания раньше даты начала');
+      this.validationError(
+        'dateTo',
+        'Дата окончания периода отправления раньше даты начала',
+      );
+    }
+
+    if (arrivalFrom && arrivalTo && arrivalFrom > arrivalTo) {
+      this.validationError(
+        'arrivalTo',
+        'Дата окончания периода прибытия раньше даты начала',
+      );
     }
 
     const transfers = this.getString(query, 'transfers', 'any');
@@ -181,12 +194,24 @@ export class SailingsService {
       conditions.push(sql.replace('?', `$${params.length}`));
     };
 
+    // Фильтрация по периоду отправления
+
     if (dateFrom) {
       addCondition('departure_local::date >= ?::date', dateFrom);
     }
 
     if (dateTo) {
       addCondition('departure_local::date <= ?::date', dateTo);
+    }
+
+    // Фильтрация по периоду прибытия
+
+    if (arrivalFrom) {
+      addCondition('arrival_local::date >= ?::date', arrivalFrom);
+    }
+
+    if (arrivalTo) {
+      addCondition('arrival_local::date <= ?::date', arrivalTo);
     }
 
     if (carrier) {

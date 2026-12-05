@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getSailingById } from "../../../lib/api";
-import { getPortName } from "../../../data/ports";
+import { getSailingById, getFetchStatus } from "../../../lib/api";
+import { getStatusInfo } from "../../../components/FetchStatusInfo";
+import { getPortDisplayName } from "../../../data/ports";
+import { isStale } from "../../../utils/dateUtils";
 
 import {
   formatSailingDateTime,
@@ -16,6 +18,8 @@ type SearchParams = {
   destination?: string;
   dateFrom?: string;
   dateTo?: string;
+  arrivalFrom?: string;
+  arrivalTo?: string;
   carrier?: string;
   transshipments?: string;
   maxDuration?: string;
@@ -71,6 +75,27 @@ export default async function RoutePage({
     notFound();
   }
 
+  // Получаем актуальность расписания перевозчика
+  const fetchStatusResponse = await getFetchStatus(
+    sailing.origin.code,
+    sailing.destination.code,
+    sailing.carrier.code,
+  ).catch(() => null);
+
+  const fetchStatusItem = fetchStatusResponse?.items.find(
+    (item) =>
+      item.carrier === sailing.carrier.code &&
+      item.origin === sailing.origin.code &&
+      item.destination === sailing.destination.code,
+  );
+
+  const statusInfo = fetchStatusItem ? getStatusInfo(fetchStatusItem) : null;
+
+  const isScheduleStale = isStale(fetchStatusItem?.lastSuccessAt ?? null);
+
+  const showScheduleWarning =
+    !fetchStatusItem || fetchStatusItem.lastStatus !== "OK" || isScheduleStale;
+
   const departure = formatSailingDateTime(sailing.departure);
   const arrival = formatSailingDateTime(sailing.arrival);
 
@@ -91,16 +116,37 @@ export default async function RoutePage({
           <span className={styles.carrier}>{sailing.carrier.name}</span>
 
           <h1>
-            {getPortName(sailing.origin.code)} — {sailing.origin.name}
+            {getPortDisplayName(sailing.origin.code, sailing.origin.name)}
             <span> → </span>
-            {getPortName(sailing.destination.code)} — {sailing.destination.name}
+            {getPortDisplayName(
+              sailing.destination.code,
+              sailing.destination.name,
+            )}
           </h1>
 
           <p className={styles.codes}>
             {sailing.origin.code} → {sailing.destination.code}
           </p>
 
-          <p>Подробная информация о выбранном рейсе</p>
+          {sailing.status === "NOT_IN_LATEST" && (
+            <p className={styles.warning} role="status">
+              Рейс отсутствует в последнем обновлении расписания перевозчика.
+              Это не означает, что рейс отменён.
+            </p>
+          )}
+          {showScheduleWarning && (
+            <p
+              className={
+                fetchStatusItem?.lastStatus === "ERROR"
+                  ? styles.error
+                  : styles.warning
+              }
+              role="status"
+            >
+              {statusInfo?.text ||
+                "Нет сведений об актуальности расписания перевозчика."}
+            </p>
+          )}
         </div>
 
         <span
@@ -123,7 +169,7 @@ export default async function RoutePage({
           )}
 
           <span className={styles.port}>
-            {getPortName(sailing.origin.code)} — {sailing.origin.name}
+            {getPortDisplayName(sailing.origin.code, sailing.origin.name)}
             <small>{sailing.origin.code}</small>
           </span>
         </div>
@@ -142,7 +188,10 @@ export default async function RoutePage({
           {arrival.time && <span className={styles.time}>{arrival.time}</span>}
 
           <span className={styles.port}>
-            {getPortName(sailing.destination.code)} — {sailing.destination.name}
+            {getPortDisplayName(
+              sailing.destination.code,
+              sailing.destination.name,
+            )}
             <small>{sailing.destination.code}</small>
           </span>
         </div>
@@ -152,6 +201,16 @@ export default async function RoutePage({
         <div className={styles.detail}>
           <span>Линия</span>
           <strong>{sailing.carrier.name}</strong>
+        </div>
+
+        <div className={styles.detail}>
+          <span>Терминал отправления</span>
+          <strong>{sailing.origin.terminal || "Не указан"}</strong>
+        </div>
+
+        <div className={styles.detail}>
+          <span>Терминал назначения</span>
+          <strong>{sailing.destination.terminal || "Не указан"}</strong>
         </div>
 
         <div className={styles.detail}>
@@ -177,7 +236,7 @@ export default async function RoutePage({
 
         <div className={styles.detail}>
           <span>Судно</span>
-          <strong>{sailing.vessel.name || "Не указано"}</strong>
+          <strong>{sailing.vessel?.name || "Не указано"}</strong>
         </div>
 
         {sailing.voyage && (
@@ -187,17 +246,17 @@ export default async function RoutePage({
           </div>
         )}
 
-        {(sailing.service.name || sailing.service.code) && (
+        {(sailing.service?.name || sailing.service?.code) && (
           <div className={styles.detail}>
             <span>Сервис</span>
-            <strong>{sailing.service.name || sailing.service.code}</strong>
+            <strong>{sailing.service?.name || sailing.service?.code}</strong>
           </div>
         )}
 
-        {sailing.vessel.imo && (
+        {sailing.vessel?.imo && (
           <div className={styles.detail}>
             <span>IMO судна</span>
-            <strong>{sailing.vessel.imo}</strong>
+            <strong>{sailing.vessel?.imo}</strong>
           </div>
         )}
       </div>
@@ -225,9 +284,9 @@ export default async function RoutePage({
                     </span>
 
                     <strong className={styles.legRoute}>
-                      {getPortName(leg.from.code)} — {leg.from.name}
+                      {getPortDisplayName(leg.from.code, leg.from.name)}
                       {" → "}
-                      {getPortName(leg.to.code)} — {leg.to.name}
+                      {getPortDisplayName(leg.to.code, leg.to.name)}
                     </strong>
 
                     <span className={styles.legMeta}>
@@ -238,25 +297,19 @@ export default async function RoutePage({
                       Тип перевозки: {legModeNames[leg.mode] || leg.mode}
                     </span>
 
-                    {legDeparture && (
-                      <span className={styles.legMeta}>
-                        Отправление: {legDeparture.date}
-                        {legDeparture.time ? `, ${legDeparture.time}` : ""}
-                      </span>
-                    )}
+                    <span className={styles.legMeta}>
+                      Отправление: {legDeparture?.date || "Не указано"}
+                      {legDeparture?.time ? `, ${legDeparture.time}` : ""}
+                    </span>
 
-                    {legArrival && (
-                      <span className={styles.legMeta}>
-                        Прибытие: {legArrival.date}
-                        {legArrival.time ? `, ${legArrival.time}` : ""}
-                      </span>
-                    )}
+                    <span className={styles.legMeta}>
+                      Прибытие: {legArrival?.date || "Не указано"}
+                      {legArrival?.time ? `, ${legArrival.time}` : ""}
+                    </span>
 
-                    {leg.vessel?.name && (
-                      <span className={styles.legMeta}>
-                        Судно: {leg.vessel.name}
-                      </span>
-                    )}
+                    <span className={styles.legMeta}>
+                      Судно: {leg.vessel?.name || "Не указано"}
+                    </span>
 
                     {leg.voyage && (
                       <span className={styles.legMeta}>

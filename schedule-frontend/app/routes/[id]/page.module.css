@@ -68,6 +68,34 @@
   font-size: 14px;
 }
 
+
+/* Предупреждения об актуальности расписания */
+
+.header .warning,
+.header .error {
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.header .warning {
+  color: #e68a00;
+  background: #fff8e6;
+  border: 1px solid #ffdb80;
+  border-left: 4px solid #e68a00;
+}
+
+.header .error {
+  color: #e00000;
+  background: #fff0f0;
+  border: 1px solid #ffb3b3;
+  border-left: 4px solid #e00000;
+}
+
+
 .direct,
 .transfer {
   flex-shrink: 0;

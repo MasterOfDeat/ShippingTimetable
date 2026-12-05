@@ -1,0 +1,226 @@
+
+/* Контейнер календаря */
+
+.container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin-bottom: 7px;
+
+  color: #404040;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+
+/* Поле выбора периода */
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+
+  color: #171717;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.trigger:hover {
+  border-color: #b5b5b5;
+}
+
+.trigger:focus-visible,
+.trigger[aria-expanded="true"] {
+  background: #ffffff;
+  border-color: #d9291c;
+  outline: none;
+}
+
+.trigger svg {
+  flex-shrink: 0;
+}
+
+.value,
+.placeholder {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.placeholder {
+  color: #737373;
+}
+
+
+/* Выпадающий календарь */
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+
+  z-index: 110;
+
+  width: max-content;
+  padding: 16px;
+  box-sizing: border-box;
+
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+
+/* Настройки React DayPicker */
+
+.dropdown :global(.rdp-root) {
+  --rdp-accent-color: #d9291c;
+  --rdp-accent-background-color: #fff0ee;
+
+  --rdp-day-width: 36px;
+  --rdp-day-height: 36px;
+
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-border-radius: 8px;
+
+  --rdp-range_middle-background-color: #fff0ee;
+  --rdp-range_middle-color: #d9291c;
+
+  --rdp-range_start-date-background-color: #d9291c;
+  --rdp-range_end-date-background-color: #d9291c;
+
+  --rdp-range_start-color: #ffffff;
+  --rdp-range_end-color: #ffffff;
+
+  font-size: 14px;
+}
+
+.dropdown :global(.rdp-month_caption) {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.dropdown :global(.rdp-weekday) {
+  color: #737373;
+  font-size: 12px;
+}
+
+.dropdown :global(.rdp-day_button:hover) {
+  outline: 1px solid #d9291c;
+}
+
+
+/* Информация о выбранном периоде */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 12px;
+  padding: 12px 0;
+
+  border-top: 1px solid #eeeeee;
+}
+
+.summary span {
+  color: #737373;
+  font-size: 12px;
+}
+
+.summary strong {
+  color: #171717;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+
+/* Кнопки календаря */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.clearButton,
+.applyButton {
+  padding: 9px 14px;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.clearButton {
+  color: #737373;
+  background: transparent;
+  border: 1px solid #e5e5e5;
+}
+
+.clearButton:hover {
+  color: #d9291c;
+  border-color: #d9291c;
+}
+
+.applyButton {
+  color: #ffffff;
+  background: #d9291c;
+  border: 1px solid #d9291c;
+}
+
+.applyButton:hover {
+  background: #b91f15;
+}
+
+
+/* Адаптивность: телефоны */
+
+@media (max-width: 650px) {
+  .dropdown {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+  }
+
+  .dropdown :global(.rdp-root) {
+    --rdp-day-width: 34px;
+    --rdp-day-height: 34px;
+
+    --rdp-day_button-width: 32px;
+    --rdp-day_button-height: 32px;
+  }
+}

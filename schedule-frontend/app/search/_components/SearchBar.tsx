@@ -2,13 +2,10 @@
 "use client";
 
 import { useState } from "react";
-import {
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import PortAutocomplete from "./PortAutocomplete";
+import DateRangePicker from "./DateRangePicker";
 import styles from "./SearchBar.module.css";
 
 export default function SearchBar() {
@@ -17,24 +14,23 @@ export default function SearchBar() {
   const searchParams = useSearchParams();
 
   const currentOrigin = searchParams.get("origin") ?? "";
-  const currentDestination =
-    searchParams.get("destination") ?? "";
-  const currentDateFrom =
-    searchParams.get("dateFrom") ?? "";
+  const currentDestination = searchParams.get("destination") ?? "";
+
+  const currentDateFrom = searchParams.get("dateFrom") ?? "";
   const currentDateTo = searchParams.get("dateTo") ?? "";
 
+  const currentArrivalFrom = searchParams.get("arrivalFrom") ?? "";
+  const currentArrivalTo = searchParams.get("arrivalTo") ?? "";
+
   const [origin, setOrigin] = useState(currentOrigin);
-  const [destination, setDestination] =
-    useState(currentDestination);
+  const [destination, setDestination] = useState(currentDestination);
 
   function swapPorts() {
     setOrigin(destination);
     setDestination(origin);
   }
 
-  function handleSubmit(
-    event: React.SubmitEvent<HTMLFormElement>,
-  ) {
+  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!origin || !destination) {
@@ -43,53 +39,58 @@ export default function SearchBar() {
     }
 
     if (origin === destination) {
-      alert(
-        "Порты отправления и назначения должны отличаться.",
-      );
+      alert("Порты отправления и назначения должны отличаться.");
       return;
     }
 
     const formData = new FormData(event.currentTarget);
 
-    const dateFrom =
-      formData.get("dateFrom")?.toString() ?? "";
-    const dateTo =
-      formData.get("dateTo")?.toString() ?? "";
+    const dateFrom = formData.get("dateFrom")?.toString() ?? "";
+    const dateTo = formData.get("dateTo")?.toString() ?? "";
+
+    const arrivalFrom = formData.get("arrivalFrom")?.toString() ?? "";
+    const arrivalTo = formData.get("arrivalTo")?.toString() ?? "";
 
     if (dateFrom && dateTo && dateFrom > dateTo) {
-      alert(
-        "Дата окончания периода не может быть раньше даты начала.",
-      );
+      alert("Некорректный период отправления.");
       return;
     }
 
-    const params = new URLSearchParams(
-      searchParams.toString(),
-    );
+    if (arrivalFrom && arrivalTo && arrivalFrom > arrivalTo) {
+      alert("Некорректный период прибытия.");
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
 
     params.set("origin", origin);
     params.set("destination", destination);
 
+    if (
+      origin !== currentOrigin ||
+      destination !== currentDestination
+    ) {
+      params.delete("carrier");
+    }
+
     setOrDelete(params, "dateFrom", dateFrom);
     setOrDelete(params, "dateTo", dateTo);
 
+    setOrDelete(params, "arrivalFrom", arrivalFrom);
+    setOrDelete(params, "arrivalTo", arrivalTo);
+
     params.delete("page");
 
-    router.replace(
-      `${pathname}?${params.toString()}`,
-      { scroll: false },
-    );
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
   }
 
   return (
-    <form
-      className={styles.searchBar}
-      onSubmit={handleSubmit}
-    >
+    <form className={styles.searchBar} onSubmit={handleSubmit}>
       <div className={styles.portsGroup}>
         <div className={styles.field}>
           <PortAutocomplete
-            key={`origin-${origin}`}
             id="searchOrigin"
             name="origin"
             label="Откуда"
@@ -110,7 +111,6 @@ export default function SearchBar() {
 
         <div className={styles.field}>
           <PortAutocomplete
-            key={`destination-${destination}`}
             id="searchDestination"
             name="destination"
             label="Куда"
@@ -121,34 +121,28 @@ export default function SearchBar() {
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="searchDateFrom">
-          Дата с
-        </label>
-        <input
-          id="searchDateFrom"
-          name="dateFrom"
-          type="date"
-          defaultValue={currentDateFrom}
+        <DateRangePicker
+          key={`departure-${currentDateFrom}-${currentDateTo}`}
+          label="Период отправления"
+          fromName="dateFrom"
+          toName="dateTo"
+          initialFrom={currentDateFrom}
+          initialTo={currentDateTo}
         />
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="searchDateTo">
-          Дата по
-        </label>
-        <input
-          id="searchDateTo"
-          name="dateTo"
-          type="date"
-          min={currentDateFrom || undefined}
-          defaultValue={currentDateTo}
+        <DateRangePicker
+          key={`arrival-${currentArrivalFrom}-${currentArrivalTo}`}
+          label="Период прибытия"
+          fromName="arrivalFrom"
+          toName="arrivalTo"
+          initialFrom={currentArrivalFrom}
+          initialTo={currentArrivalTo}
         />
       </div>
 
-      <button
-        type="submit"
-        className={styles.searchButton}
-      >
+      <button type="submit" className={styles.searchButton}>
         Найти
       </button>
     </form>
@@ -158,7 +152,7 @@ export default function SearchBar() {
 function setOrDelete(
   params: URLSearchParams,
   name: string,
-  value: string,
+  value: string
 ) {
   if (value) {
     params.set(name, value);

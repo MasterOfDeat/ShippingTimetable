@@ -32,7 +32,22 @@ export default function PortAutocomplete({
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const [previousInitialCode, setPreviousInitialCode] = useState(initialCode);
+
+  if (previousInitialCode !== initialCode) {
+    setPreviousInitialCode(initialCode);
+
+    if (initialCode !== selectedCode) {
+      setSelectedCode(initialCode);
+      setQuery(initialCode);
+      setActiveIndex(-1);
+      setPorts([]);
+      setError("");
+      setIsOpen(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,7 +58,7 @@ export default function PortAutocomplete({
 
       try {
         const params = new URLSearchParams({
-          q: query,
+          q: selectedCode || query,
           limit: "20",
         });
 
@@ -63,7 +78,7 @@ export default function PortAutocomplete({
         const selected = data.items.find((port) => port.code === selectedCode);
 
         if (selected && query === selectedCode) {
-          setQuery(getPortFullName(selected.code));
+          setQuery(getPortFullName(selected.code, selected.name));
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -100,9 +115,22 @@ export default function PortAutocomplete({
     };
   }, []);
 
+  function handleClear() {
+    setQuery("");
+    setSelectedCode("");
+    setActiveIndex(-1);
+    setError("");
+    setPorts([]);
+    setIsOpen(true);
+
+    onSelect?.("");
+
+    inputRef.current?.focus();
+  }
+
   function handleSelect(port: PortOption) {
     setSelectedCode(port.code);
-    setQuery(getPortFullName(port.code));
+    setQuery(getPortFullName(port.code, port.name));
     setActiveIndex(-1);
     setIsOpen(false);
 
@@ -174,33 +202,58 @@ export default function PortAutocomplete({
     <div ref={containerRef} className={styles.container}>
       <label htmlFor={id}>{label}</label>
 
-      <input
-        id={id}
-        className={styles.input}
-        type="text"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={isOpen}
-        aria-controls={listId}
-        aria-activedescendant={
-          activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
-        }
-        value={query}
-        placeholder="Введите порт или код"
-        autoComplete="off"
-        required
-        onFocus={() => setIsOpen(true)}
-        onKeyDown={handleKeyDown}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setSelectedCode("");
-          setActiveIndex(-1);
-          setIsOpen(true);
+      <div className={styles.inputWrapper}>
+        <input
+          ref={inputRef}
+          id={id}
+          className={styles.input}
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isOpen}
+          aria-controls={listId}
+          aria-activedescendant={
+            activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
+          }
+          value={query}
+          placeholder="Введите порт или код"
+          autoComplete="off"
+          required
+          onFocus={() => setIsOpen(true)}
+          onKeyDown={handleKeyDown}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSelectedCode("");
+            setActiveIndex(-1);
+            setIsOpen(true);
 
-          // Сбрасываем выбор в родительской форме
-          onSelect?.("");
-        }}
-      />
+            onSelect?.("");
+          }}
+        />
+
+        {query && (
+          <button
+            type="button"
+            className={styles.clearButton}
+            onClick={handleClear}
+            aria-label={`Очистить поле «${label}»`}
+            title="Очистить поле"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6L18 18M18 6L6 18" />
+            </svg>
+          </button>
+        )}
+      </div>
 
       <input type="hidden" name={name} value={selectedCode} />
 
@@ -228,7 +281,7 @@ export default function PortAutocomplete({
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => handleSelect(port)}
               >
-                {getPortFullName(port.code)}
+                {getPortFullName(port.code, port.name)}
               </button>
             ))}
 

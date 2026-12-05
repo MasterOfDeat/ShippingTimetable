@@ -51,11 +51,11 @@
 }
 
 .warning {
-  color: #b45309;
+  color: #e68a00;
 }
 
 .error {
-  color: #b91c1c;
+  color: #e00000;
 }
 
 @media (max-width: 600px) {

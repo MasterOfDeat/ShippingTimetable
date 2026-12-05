@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import PortAutocomplete from "./search/_components/PortAutocomplete";
+import DateRangePicker from "./search/_components/DateRangePicker";
 import styles from "./page.module.css";
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   initialDestination?: string;
   initialDateFrom?: string;
   initialDateTo?: string;
+  initialArrivalFrom?: string;
+  initialArrivalTo?: string;
 };
 
 export default function HomeSearchForm({
@@ -19,13 +22,13 @@ export default function HomeSearchForm({
   initialDestination = "",
   initialDateFrom = "",
   initialDateTo = "",
+  initialArrivalFrom = "",
+  initialArrivalTo = "",
 }: Props) {
   const router = useRouter();
 
   const [origin, setOrigin] = useState(initialOrigin);
   const [destination, setDestination] = useState(initialDestination);
-  const [dateFrom, setDateFrom] = useState(initialDateFrom);
-  const [dateTo, setDateTo] = useState(initialDateTo);
 
   function swapPorts() {
     setOrigin(destination);
@@ -45,8 +48,21 @@ export default function HomeSearchForm({
       return;
     }
 
+    const formData = new FormData(event.currentTarget);
+
+    const dateFrom = formData.get("dateFrom")?.toString() ?? "";
+    const dateTo = formData.get("dateTo")?.toString() ?? "";
+
+    const arrivalFrom = formData.get("arrivalFrom")?.toString() ?? "";
+    const arrivalTo = formData.get("arrivalTo")?.toString() ?? "";
+
     if (dateFrom && dateTo && dateFrom > dateTo) {
-      alert("Дата окончания периода не может быть раньше даты начала.");
+      alert("Некорректный период отправления.");
+      return;
+    }
+
+    if (arrivalFrom && arrivalTo && arrivalFrom > arrivalTo) {
+      alert("Некорректный период прибытия.");
       return;
     }
 
@@ -58,6 +74,9 @@ export default function HomeSearchForm({
     if (dateFrom) params.set("dateFrom", dateFrom);
     if (dateTo) params.set("dateTo", dateTo);
 
+    if (arrivalFrom) params.set("arrivalFrom", arrivalFrom);
+    if (arrivalTo) params.set("arrivalTo", arrivalTo);
+
     router.push(`/search?${params.toString()}`);
   }
 
@@ -67,7 +86,6 @@ export default function HomeSearchForm({
         <div className={styles.portsGroup}>
           <div className={styles.field}>
             <PortAutocomplete
-              key={`origin-${origin}`}
               id="departurePort"
               name="origin"
               label="Откуда"
@@ -88,7 +106,6 @@ export default function HomeSearchForm({
 
           <div className={styles.field}>
             <PortAutocomplete
-              key={`destination-${destination}`}
               id="arrivalPort"
               name="destination"
               label="Куда"
@@ -99,25 +116,22 @@ export default function HomeSearchForm({
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="dateFrom">Дата с</label>
-          <input
-            id="dateFrom"
-            name="dateFrom"
-            type="date"
-            value={dateFrom}
-            onChange={(event) => setDateFrom(event.target.value)}
+          <DateRangePicker
+            label="Период отправления"
+            fromName="dateFrom"
+            toName="dateTo"
+            initialFrom={initialDateFrom}
+            initialTo={initialDateTo}
           />
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="dateTo">Дата по</label>
-          <input
-            id="dateTo"
-            name="dateTo"
-            type="date"
-            min={dateFrom || undefined}
-            value={dateTo}
-            onChange={(event) => setDateTo(event.target.value)}
+          <DateRangePicker
+            label="Период прибытия"
+            fromName="arrivalFrom"
+            toName="arrivalTo"
+            initialFrom={initialArrivalFrom}
+            initialTo={initialArrivalTo}
           />
         </div>
       </div>

@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { getSailings, getFetchStatus } from "../../lib/api";
+import { getFreshnessThreshold } from "../../utils/dateUtils";
 import FetchStatusInfo from "../../components/FetchStatusInfo";
-import { sailings as mockSailings } from "../../data/sailings";
 
 import RouteCard from "../../components/RouteCard";
 
@@ -18,6 +18,8 @@ type SearchParams = {
   destination?: string;
   dateFrom?: string;
   dateTo?: string;
+  arrivalFrom?: string;
+  arrivalTo?: string;
   carrier?: string;
   transshipments?: string;
   maxDuration?: string;
@@ -47,6 +49,8 @@ export default async function SearchPage({
     destination,
     dateFrom,
     dateTo,
+    arrivalFrom,
+    arrivalTo,
     carrier,
     transshipments,
     maxDuration,
@@ -69,25 +73,14 @@ export default async function SearchPage({
       ? durationNumber
       : undefined;
 
-  // Проверяем, подключён ли backend
-  const isMockMode = !process.env.API_BASE_URL;
-
-  // По умолчанию показываем рейсы с отправлением от сегодняшнего дня
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Moscow",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-
-  const effectiveDateFrom = dateFrom || (isMockMode ? "" : today);
-
   // Получаем рейсы через API-клиент
   const response = await getSailings({
     origin,
     destination,
-    dateFrom: effectiveDateFrom,
+    dateFrom,
     dateTo,
+    arrivalFrom,
+    arrivalTo,
     carrier,
     transfers:
       transshipments === "direct"
@@ -106,19 +99,22 @@ export default async function SearchPage({
 
   const allStatuses = fetchStatusResponse.items;
 
-  // Направления, обновлявшиеся за последние 3 дня
-  const threeDaysAgo = Date.now() - 3 * 24 * 60 * 60 * 1000;
+  const DaysAgo = getFreshnessThreshold();
 
   const recentStatuses = allStatuses.filter((item) => {
     if (!item.lastAttemptAt) return false;
 
-    return new Date(item.lastAttemptAt).getTime() >= threeDaysAgo;
+    return new Date(item.lastAttemptAt).getTime() >= DaysAgo;
   });
 
   const availableStatuses =
     recentStatuses.length > 0 ? recentStatuses : allStatuses;
 
-  const directionStatuses = availableStatuses.filter(
+  const availableDirectionStatuses = availableStatuses.filter(
+    (item) => item.origin === origin && item.destination === destination,
+  );
+
+  const directionStatuses = allStatuses.filter(
     (item) => item.origin === origin && item.destination === destination,
   );
 
@@ -133,10 +129,22 @@ export default async function SearchPage({
     searchQueryParams.set("destination", destination);
   }
 
-  searchQueryParams.set("dateFrom", effectiveDateFrom);
+  // Сохраняем период отправления
+  if (dateFrom) {
+    searchQueryParams.set("dateFrom", dateFrom);
+  }
 
   if (dateTo) {
     searchQueryParams.set("dateTo", dateTo);
+  }
+
+  // Сохраняем период прибытия
+  if (arrivalFrom) {
+    searchQueryParams.set("arrivalFrom", arrivalFrom);
+  }
+
+  if (arrivalTo) {
+    searchQueryParams.set("arrivalTo", arrivalTo);
   }
 
   // Все параметры результатов поиска
@@ -167,11 +175,7 @@ export default async function SearchPage({
 
   // Список перевозчиков для фильтров
   const carriers = [
-    ...new Set(
-      isMockMode
-        ? mockSailings.map((sailing) => sailing.carrier.code)
-        : directionStatuses.map((item) => item.carrier),
-    ),
+    ...new Set(availableDirectionStatuses.map((item) => item.carrier)),
   ].sort();
 
   // Количество найденных рейсов

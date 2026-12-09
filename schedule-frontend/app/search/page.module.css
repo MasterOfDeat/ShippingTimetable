@@ -8,11 +8,10 @@
 
 .breadcrumbs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-
   margin-bottom: 28px;
-
   color: #737373;
   font-size: 14px;
 }
@@ -20,7 +19,6 @@
 .breadcrumbs a {
   color: #737373;
   text-decoration: none;
-
   transition: color 0.2s ease;
 }
 
@@ -37,12 +35,8 @@
 
 .searchLayout {
   display: grid;
-
-  grid-template-columns:
-    260px minmax(0, 1fr);
-
+  grid-template-columns: 260px minmax(0, 1fr);
   align-items: start;
-
   gap: 24px;
 }
 
@@ -53,39 +47,31 @@
 .list {
   display: flex;
   flex-direction: column;
-
   gap: 20px;
 }
 
 /* Пустой результат */
 
 .empty {
-  padding: 60px 30px;
-
-  text-align: center;
-
-  background: #ffffff;
-
   border-radius: 24px;
+  padding: 60px 30px;
+  text-align: center;
+  background: #ffffff;
 }
 
 .empty h2 {
   margin: 0;
-
   font-size: 26px;
 }
 
 .empty p {
   margin: 12px 0 24px;
-
   color: #737373;
 }
 
 .empty a {
   color: #d9291c;
-
   font-weight: 600;
-
   text-decoration: none;
 }
 
@@ -109,5 +95,12 @@
 @media (max-width: 800px) {
   .searchLayout {
     display: block;
+  }
+}
+
+@media (max-width: 430px) {
+  .results {
+    padding-right: 16px;
+    padding-left: 16px;
   }
 }
